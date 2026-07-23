@@ -12,18 +12,19 @@ class StorePublicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+
     public function rules(): array
     {
         return [
-            //
+            'title' => 'required|string|max:255',
+            'content' => 'nullable|string',
+            'social_network' => 'required|string|in:instagram,facebook,linkedin,tiktok,other',
+            'status' => 'nullable|string|in:draft,scheduled,published,canceled',
+            'scheduled_at' => 'nullable|date',
+            'published_at' => 'nullable|date',
         ];
     }
 }

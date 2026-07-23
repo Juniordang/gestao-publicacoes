@@ -13,7 +13,9 @@ class PublicationController extends Controller
      */
     public function index()
     {
-        //
+        $publications = Publication::with('user')->latest()->get();
+
+        return response()->json($publications);
     }
 
     /**
@@ -29,7 +31,15 @@ class PublicationController extends Controller
      */
     public function store(StorePublicationRequest $request)
     {
-        //
+        $validatedData = $request->validated();
+
+        $validatedData['user_id'] = 1;
+
+        $publication = Publication::create($validatedData);
+
+        dd($publication);
+
+        return response()->json($publication, 201);
     }
 
     /**
@@ -37,7 +47,9 @@ class PublicationController extends Controller
      */
     public function show(Publication $publication)
     {
-        //
+        $publication->load('user');
+
+        return response()->json($publication);
     }
 
     /**
@@ -53,7 +65,11 @@ class PublicationController extends Controller
      */
     public function update(UpdatePublicationRequest $request, Publication $publication)
     {
-        //
+        $validatedData = $request->validated();
+
+        $publication->update($validatedData);
+
+        return response()->json($publication, 200);
     }
 
     /**
@@ -61,6 +77,8 @@ class PublicationController extends Controller
      */
     public function destroy(Publication $publication)
     {
-        //
+        $publication->delete();
+
+        return response()->noContent();
     }
 }
