@@ -3,23 +3,25 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Publication;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // 1. Cria o usuário exigido no teste da Digital One
+        $user = User::factory()->create([
+            'name' => 'Admin Digital One',
+            'email' => 'admin@example.com',
+            'password' => bcrypt('password'),
         ]);
+
+        // 2. Cria 20 publicações falsas amarradas a esse usuário
+        // O método 'for' garante que o user_id seja preenchido corretamente
+        Publication::factory(20)
+            ->for($user)
+            ->create();
     }
 }
