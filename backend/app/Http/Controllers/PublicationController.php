@@ -15,7 +15,8 @@ class PublicationController extends Controller
      */
     public function index(Request $request)
     {
-        $publications = Publication::where('user_id', $request->user()->id)
+        $publications = Publication::with('user')
+            ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate($request->input('per_page', 10));
 
