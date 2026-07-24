@@ -21,8 +21,10 @@ export interface CreatePublicationDto {
 }
 
 export const PublicationService = {
-  async getAll(): Promise<Publication[]> {
-    const response = await api.get<Publication[]>('/publications')
+  async getAll(page: number = 1): Promise<Publication[]> {
+    const response = await api.get<Publication[]>('/publications', {
+      params: { page: page },
+    })
     return response.data
   },
 
