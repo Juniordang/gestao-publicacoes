@@ -12,28 +12,35 @@ export interface Publication {
   created_at: string
 }
 
-export interface CreatePublicationDto {
+export interface PublicationDto {
+  data: Publication[]
+  current_page: number
+  last_page: number
+  total: number
+}
+
+export interface SavePublicationDto {
   title: string
   content: string
   status: string
   social_network: string
-  scheduled_at?: string
+  scheduled_at?: string | null
 }
 
 export const PublicationService = {
-  async getAll(page: number = 1): Promise<Publication[]> {
-    const response = await api.get<Publication[]>('/publications', {
+  async getAll(page: number = 1): Promise<PublicationDto> {
+    const response = await api.get('/publications', {
       params: { page: page },
     })
     return response.data
   },
 
-  async create(data: CreatePublicationDto): Promise<Publication> {
+  async create(data: SavePublicationDto): Promise<Publication> {
     const response = await api.post<Publication>('/publications', data)
     return response.data
   },
 
-  async update(id: number, data: CreatePublicationDto): Promise<Publication> {
+  async update(id: number, data: SavePublicationDto): Promise<Publication> {
     const response = await api.put<Publication>(`/publications/${id}`, data)
     return response.data
   },

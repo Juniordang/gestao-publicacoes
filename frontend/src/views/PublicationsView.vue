@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import PublicationDialog from '@/components/PublicationDialog.vue'
@@ -14,6 +14,9 @@ import { AuthService } from '@/services/auth'
 const router = useRouter()
 const publications = ref<Publication[]>([])
 const loading = ref(true)
+
+const page = ref(1)
+const lastPage = ref(1)
 
 const dialogVisible = ref(false)
 const editingItem = ref<Publication | null>(null)
@@ -31,7 +34,7 @@ const openEdit = (item: Publication) => {
 
 const refreshData = async () => {
   try {
-    publications.value = await PublicationService.getAll()
+    publications.value = (await PublicationService.getAll()).data
   } catch (error) {
     console.error('Erro ao atualizar lista:', error)
   }
@@ -46,15 +49,22 @@ const headers = [
   { title: 'Ações', key: 'actions', sortable: false },
 ]
 
-onMounted(async () => {
+const fetchPublications = async () => {
+  loading.value = true
   try {
-    publications.value = await PublicationService.getAll()
+    const result = await PublicationService.getAll(page.value)
+    publications.value = result.data
+    lastPage.value = result.last_page
   } catch (error) {
-    console.error('Erro ao carregar publicações:', error)
+    console.error('Erro ao buscar publicações:', error)
   } finally {
     loading.value = false
   }
-})
+}
+
+watch(page, fetchPublications)
+
+onMounted(fetchPublications)
 
 const handleLogout = async () => {
   try {
@@ -122,6 +132,7 @@ const filteredPublications = computed(() => {
             :items="filteredPublications"
             :loading="loading"
             :headers="headers"
+            :items-per-page-options="[]"
             class="mt-4"
           >
             <template #item.social_network="{ item }">
