@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
+import { getDynamicDate, translateStatus, getStatusColor } from '@/utils/formatters'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -25,6 +26,18 @@ const totalScheduled = computed(
 const totalPublished = computed(
   () => publications.value.filter((p) => p.status === 'published').length,
 )
+
+const upcomingScheduled = computed(() => {
+  return publications.value
+    .filter((p) => p.status === 'scheduled' && p.scheduled_at)
+    .sort((a, b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())
+    .slice(0, 5)
+})
+
+const handleLogout = () => {
+  localStorage.removeItem('token')
+  router.push('/login')
+}
 </script>
 
 <template>
@@ -33,6 +46,7 @@ const totalPublished = computed(
       <v-app-bar-title>Dashboard</v-app-bar-title>
       <v-spacer></v-spacer>
       <v-btn variant="text" @click="router.push('/publications')">Ver Publicações</v-btn>
+      <v-btn icon="mdi-logout" variant="text" @click="handleLogout"></v-btn>
     </v-app-bar>
     <v-main class="bg-grey-lighten-4">
       <v-container>
@@ -64,6 +78,39 @@ const totalPublished = computed(
               <v-card elevation="2" class="pa-4 text-center">
                 <div class="text-h4 font-weight-bold text-grey">{{ totalDrafts }}</div>
                 <div class="text-subtitle-1 text-grey-darken-1">Rascunhos</div>
+              </v-card>
+            </v-col>
+          </v-row>
+
+          <v-row class="mt-6">
+            <v-col cols="12">
+              <v-card elevation="2" class="pa-4">
+                <v-card-title>Próximos Agendamentos</v-card-title>
+
+                <v-table v-if="upcomingScheduled.length > 0">
+                  <thead>
+                    <tr>
+                      <th class="text-left">Título</th>
+                      <th class="text-left">Data Programada</th>
+                      <th class="text-left">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in upcomingScheduled" :key="item.id">
+                      <td>{{ item.title }}</td>
+                      <td>{{ getDynamicDate(item) }}</td>
+                      <td>
+                        <v-chip size="small" :color="getStatusColor(item.status)" variant="tonal">
+                          {{ translateStatus(item.status) }}
+                        </v-chip>
+                      </td>
+                    </tr>
+                  </tbody>
+                </v-table>
+
+                <v-alert v-else type="info" variant="tonal" class="mt-4">
+                  Nenhuma publicação agendada no momento.
+                </v-alert>
               </v-card>
             </v-col>
           </v-row>
