@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 
@@ -16,6 +16,15 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+const totalPublications = computed(() => publications.value.length)
+const totalDrafts = computed(() => publications.value.filter((p) => p.status === 'draft').length)
+const totalScheduled = computed(
+  () => publications.value.filter((p) => p.status === 'scheduled').length,
+)
+const totalPublished = computed(
+  () => publications.value.filter((p) => p.status === 'published').length,
+)
 </script>
 
 <template>
@@ -30,6 +39,35 @@ onMounted(async () => {
         <v-row v-if="loading" justify="center" class="mt-10">
           <v-progress-circular indeterminate color="primary"></v-progress-circular>
         </v-row>
+
+        <div v-else>
+          <v-row>
+            <v-col cols="12" sm="6" md="3">
+              <v-card elevation="2" class="pa-4 text-center">
+                <div class="text-h4 font-weight-bold">{{ totalPublications }}</div>
+                <div class="text-subtitle-1 text-grey-darken-1">Total</div>
+              </v-card>
+            </v-col>
+            <v-col cols="12" sm="6" md="3">
+              <v-card elevation="2" class="pa-4 text-center">
+                <div class="text-h4 font-weight-bold text-green">{{ totalPublished }}</div>
+                <div class="text-subtitle-1 text-grey-darken-1">Publicadas</div>
+              </v-card>
+            </v-col>
+            <v-col cols="12" sm="6" md="3">
+              <v-card elevation="2" class="pa-4 text-center">
+                <div class="text-h4 font-weight-bold text-blue">{{ totalScheduled }}</div>
+                <div class="text-subtitle-1 text-grey-darken-1">Agendadas</div>
+              </v-card>
+            </v-col>
+            <v-col cols="12" sm="6" md="3">
+              <v-card elevation="2" class="pa-4 text-center">
+                <div class="text-h4 font-weight-bold text-grey">{{ totalDrafts }}</div>
+                <div class="text-subtitle-1 text-grey-darken-1">Rascunhos</div>
+              </v-card>
+            </v-col>
+          </v-row>
+        </div>
       </v-container>
     </v-main>
   </v-layout>
