@@ -1,21 +1,43 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
+import PublicationDialog from '@/components/PublicationDialog.vue'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
 const loading = ref(true)
 
+const dialogVisible = ref(false)
+const editingItem = ref<Publication | null>(null)
+const search = ref('')
+
+const openCreate = () => {
+  editingItem.value = null
+  dialogVisible.value = true
+}
+
+const openEdit = (item: Publication) => {
+  editingItem.value = item
+  dialogVisible.value = true
+}
+
+const refreshData = async () => {
+  try {
+    publications.value = await PublicationService.getAll()
+  } catch (error) {
+    console.error('Erro ao atualizar lista:', error)
+  }
+}
+
 const headers = [
   { title: 'Usuário', key: 'user.name' },
   { title: 'Título', key: 'title' },
-  { title: 'Conteúdo', key: 'content' },
-  { title: 'Data Criação', key: 'created_at' },
   { title: 'Data de Publicação', key: 'published_at' },
   { title: 'Rede Social', key: 'social_network' },
   { title: 'Data de Agendamento', key: 'scheduled_at' },
   { title: 'Status', key: 'status' },
+  { title: 'Ações', key: 'actions', sortable: false },
 ]
 
 const translateStatus = (status: string) => {
@@ -64,9 +86,31 @@ const handleLogout = () => {
   localStorage.removeItem('token')
   router.push('/login')
 }
+
+const deleteItem = async (id: number) => {
+  if (confirm('Tem certeza que deseja excluir esta publicação?')) {
+    try {
+      await PublicationService.delete(id)
+      await refreshData()
+    } catch (error) {
+      console.error('Erro ao excluir:', error)
+      alert('Erro ao excluir a publicação.')
+    }
+  }
+}
+
+const filteredPublications = computed(() => {
+  return publications.value.filter(
+    (p) =>
+      p.title.toLowerCase().includes(search.value.toLowerCase()) ||
+      p.content.toLowerCase().includes(search.value.toLowerCase()),
+  )
+})
 </script>
 
 <template>
+  <PublicationDialog v-model="dialogVisible" :editing-item="editingItem" @saved="refreshData" />
+
   <v-layout>
     <v-app-bar color="primary" density="compact">
       <v-app-bar-title>Gestão de Publicações</v-app-bar-title>
@@ -80,40 +124,45 @@ const handleLogout = () => {
         <v-card elevation="2" class="pa-4">
           <v-card-title class="d-flex justify-space-between align-center">
             Lista de Publicações
-            <v-btn color="primary" prepend-icon="mdi-plus">Nova</v-btn>
+            <v-btn color="primary" prepend-icon="mdi-plus" @click="openCreate">Nova</v-btn>
           </v-card-title>
 
-          <v-data-table :items="publications" :loading="loading" :headers="headers" class="mt-4">
-            <template #item.content="{ item }">
-              <v-tooltip location="top">
-                <template v-slot:activator="{ props }">
-                  <div
-                    v-bind="props"
-                    style="
-                      max-width: 200px;
-                      white-space: nowrap;
-                      overflow: hidden;
-                      text-overflow: ellipsis;
-                      cursor: help;
-                    "
-                  >
-                    {{ item.content }}
-                  </div>
-                </template>
+          <v-text-field
+            v-model="search"
+            label="Pesquisar publicações..."
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            density="compact"
+            class="mb-4"
+          ></v-text-field>
 
-                <div style="max-width: 300px">
-                  {{ item.content }}
-                </div>
-              </v-tooltip>
+          <v-data-table
+            :items="filteredPublications"
+            :loading="loading"
+            :headers="headers"
+            class="mt-4"
+          >
+            <template #item.actions="{ item }">
+              <v-btn
+                icon="mdi-pencil"
+                size="small"
+                variant="text"
+                color="blue"
+                @click="openEdit(item)"
+              ></v-btn>
+              <v-btn
+                icon="mdi-delete"
+                size="small"
+                variant="text"
+                color="red"
+                @click="deleteItem(item.id)"
+              ></v-btn>
             </template>
 
             <template #item.status="{ item }">
               <v-chip size="small" :color="getStatusColor(item.status)" variant="tonal">
                 {{ translateStatus(item.status) }}
               </v-chip>
-            </template>
-            <template #item.created_at="{ item }">
-              {{ formatDate(item.created_at) }}
             </template>
 
             <template #item.published_at="{ item }">
