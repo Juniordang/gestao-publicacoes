@@ -15,4 +15,8 @@ export const AuthService = {
     const response = await api.post<LoginRes>('/login', payload)
     return response.data
   },
+
+  async logout() {
+    return await api.post('/logout')
+  },
 }

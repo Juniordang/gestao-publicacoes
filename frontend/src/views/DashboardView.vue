@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import { getDynamicDate, translateStatus, getStatusColor } from '@/utils/formatters'
+import { AuthService } from '@/services/auth'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -34,9 +35,15 @@ const upcomingScheduled = computed(() => {
     .slice(0, 5)
 })
 
-const handleLogout = () => {
-  localStorage.removeItem('token')
-  router.push('/login')
+const handleLogout = async () => {
+  try {
+    await AuthService.logout()
+  } catch (error) {
+    console.error('Erro ao deslogar do servidor:', error)
+  } finally {
+    localStorage.removeItem('token')
+    router.push('/login')
+  }
 }
 </script>
 
