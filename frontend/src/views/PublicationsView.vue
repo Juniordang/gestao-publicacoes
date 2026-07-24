@@ -88,6 +88,8 @@ const filteredPublications = computed(() => {
     <v-app-bar color="primary" density="compact">
       <v-app-bar-title>Gestão de Publicações</v-app-bar-title>
       <template v-slot:append>
+        <v-btn variant="text" @click="router.push('/dashboard')">Dashboard</v-btn>
+
         <v-btn icon="mdi-logout" variant="text" @click="handleLogout"></v-btn>
       </template>
     </v-app-bar>

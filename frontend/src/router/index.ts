@@ -21,6 +21,11 @@ const router = createRouter({
       path: '/',
       redirect: '/publications',
     },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('@/views/DashboardView.vue'),
+    },
   ],
 })
 
