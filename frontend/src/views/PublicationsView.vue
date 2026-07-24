@@ -33,12 +33,35 @@ const refreshData = async () => {
 const headers = [
   { title: 'Usuário', key: 'user.name' },
   { title: 'Título', key: 'title' },
-  { title: 'Data de Publicação', key: 'published_at' },
   { title: 'Rede Social', key: 'social_network' },
-  { title: 'Data de Agendamento', key: 'scheduled_at' },
   { title: 'Status', key: 'status' },
+  { title: 'Data', key: 'dynamic_date' },
   { title: 'Ações', key: 'actions', sortable: false },
 ]
+
+const formatSocialNetwork = (network: string) => {
+  if (!network) return '-'
+
+  const brands: Record<string, string> = {
+    tiktok: 'TikTok',
+    linkedin: 'LinkedIn',
+    facebook: 'Facebook',
+    instagram: 'Instagram',
+    other: 'Outra',
+  }
+
+  return brands[network.toLowerCase()] || network.charAt(0).toUpperCase() + network.slice(1)
+}
+
+const getDynamicDate = (item: Publication) => {
+  if (item.status === 'scheduled' && item.scheduled_at) {
+    return formatDate(item.scheduled_at)
+  }
+  if (item.status === 'published' && item.published_at) {
+    return formatDate(item.published_at)
+  }
+  return '-'
+}
 
 const translateStatus = (status: string) => {
   const statusMap: Record<string, string> = {
@@ -142,6 +165,20 @@ const filteredPublications = computed(() => {
             :headers="headers"
             class="mt-4"
           >
+            <template #item.social_network="{ item }">
+              {{ formatSocialNetwork(item.social_network) }}
+            </template>
+
+            <template #item.status="{ item }">
+              <v-chip size="small" :color="getStatusColor(item.status)" variant="tonal">
+                {{ translateStatus(item.status) }}
+              </v-chip>
+            </template>
+
+            <template #item.dynamic_date="{ item }">
+              {{ getDynamicDate(item) }}
+            </template>
+
             <template #item.actions="{ item }">
               <v-btn
                 icon="mdi-pencil"
@@ -157,20 +194,6 @@ const filteredPublications = computed(() => {
                 color="red"
                 @click="deleteItem(item.id)"
               ></v-btn>
-            </template>
-
-            <template #item.status="{ item }">
-              <v-chip size="small" :color="getStatusColor(item.status)" variant="tonal">
-                {{ translateStatus(item.status) }}
-              </v-chip>
-            </template>
-
-            <template #item.published_at="{ item }">
-              {{ formatDate(item.published_at) }}
-            </template>
-
-            <template #item.scheduled_at="{ item }">
-              {{ formatDate(item.scheduled_at) }}
             </template>
           </v-data-table>
         </v-card>
