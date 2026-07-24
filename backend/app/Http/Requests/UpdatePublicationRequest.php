@@ -12,7 +12,9 @@ class UpdatePublicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $publication = $this->route('publication');
+
+        return $publication && $publication->user_id == $this->user()->id;
     }
 
 

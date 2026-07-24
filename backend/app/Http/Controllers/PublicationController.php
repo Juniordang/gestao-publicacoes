@@ -33,11 +33,11 @@ class PublicationController extends Controller
     {
         $validatedData = $request->validated();
 
-        $validatedData['user_id'] = 1;
+        $validatedData['user_id'] = $request->user()->id;
 
         $publication = Publication::create($validatedData);
 
-        dd($publication);
+        // dd($publication);
 
         return response()->json($publication, 201);
     }
