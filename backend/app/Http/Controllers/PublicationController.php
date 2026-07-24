@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePublicationRequest;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Models\Publication;
+use Illuminate\Http\Request;
+
 
 class PublicationController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $publications = Publication::with('user')->latest()->get();
+        $publications = Publication::where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate($request->input('per_page', 10));
 
         return response()->json($publications);
     }
