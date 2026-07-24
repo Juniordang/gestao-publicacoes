@@ -3,6 +3,12 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import PublicationDialog from '@/components/PublicationDialog.vue'
+import {
+  formatSocialNetwork,
+  getDynamicDate,
+  translateStatus,
+  getStatusColor,
+} from '@/utils/formatters'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -38,62 +44,6 @@ const headers = [
   { title: 'Data', key: 'dynamic_date' },
   { title: 'Ações', key: 'actions', sortable: false },
 ]
-
-const formatSocialNetwork = (network: string) => {
-  if (!network) return '-'
-
-  const brands: Record<string, string> = {
-    tiktok: 'TikTok',
-    linkedin: 'LinkedIn',
-    facebook: 'Facebook',
-    instagram: 'Instagram',
-    other: 'Outra',
-  }
-
-  return brands[network.toLowerCase()] || network.charAt(0).toUpperCase() + network.slice(1)
-}
-
-const getDynamicDate = (item: Publication) => {
-  if (item.status === 'scheduled' && item.scheduled_at) {
-    return formatDate(item.scheduled_at)
-  }
-  if (item.status === 'published' && item.published_at) {
-    return formatDate(item.published_at)
-  }
-  return '-'
-}
-
-const translateStatus = (status: string) => {
-  const statusMap: Record<string, string> = {
-    draft: 'Rascunho',
-    scheduled: 'Agendado',
-    canceled: 'Cancelado',
-    published: 'Publicado',
-  }
-  return statusMap[status] || status
-}
-
-const getStatusColor = (status: string) => {
-  const colorMap: Record<string, string> = {
-    draft: 'grey',
-    scheduled: 'blue',
-    canceled: 'red',
-    published: 'green',
-  }
-  return colorMap[status] || 'grey'
-}
-
-const formatDate = (dateString: string) => {
-  if (!dateString) return '-'
-
-  return new Date(dateString).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
 
 onMounted(async () => {
   try {
