@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import PublicationDialog from '@/components/PublicationDialog.vue'
@@ -16,7 +16,9 @@ const publications = ref<Publication[]>([])
 const loading = ref(true)
 
 const page = ref(1)
+const totalItems = ref(0)
 const lastPage = ref(1)
+const itemsPerPage = ref(10)
 
 const dialogVisible = ref(false)
 const editingItem = ref<Publication | null>(null)
@@ -49,12 +51,15 @@ const headers = [
   { title: 'Ações', key: 'actions', sortable: false },
 ]
 
-const fetchPublications = async () => {
+const fetchPublications = async (pageParam = page.value) => {
   loading.value = true
   try {
-    const result = await PublicationService.getAll(page.value)
+    const result = await PublicationService.getAll(pageParam)
     publications.value = result.data
     lastPage.value = result.last_page
+    totalItems.value = result.total
+
+    console.log(totalItems.value)
   } catch (error) {
     console.error('Erro ao buscar publicações:', error)
   } finally {
@@ -62,7 +67,9 @@ const fetchPublications = async () => {
   }
 }
 
-watch(page, fetchPublications)
+watch(page, (newPage) => {
+  fetchPublications(newPage)
+})
 
 onMounted(fetchPublications)
 
@@ -128,10 +135,13 @@ const filteredPublications = computed(() => {
             class="mb-4"
           ></v-text-field>
 
-          <v-data-table
+          <v-data-table-server
             :items="filteredPublications"
-            :loading="loading"
             :headers="headers"
+            :items-length="totalItems"
+            v-model:page="page"
+            v-model:items-per-page="itemsPerPage"
+            :loading="loading"
             :items-per-page-options="[]"
             class="mt-4"
           >
@@ -165,7 +175,7 @@ const filteredPublications = computed(() => {
                 @click="deleteItem(item.id)"
               ></v-btn>
             </template>
-          </v-data-table>
+          </v-data-table-server>
         </v-card>
       </v-container>
     </v-main>
