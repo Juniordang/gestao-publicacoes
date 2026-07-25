@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import PublicationDialog from '@/components/PublicationDialog.vue'
@@ -16,6 +16,8 @@ const publications = ref<Publication[]>([])
 const loading = ref(true)
 
 const page = ref(1)
+const filterStatus = ref('')
+const filterNetwork = ref('')
 const totalItems = ref(0)
 const lastPage = ref(1)
 const itemsPerPage = ref(10)
@@ -54,7 +56,13 @@ const headers = [
 const fetchPublications = async (pageParam = page.value) => {
   loading.value = true
   try {
-    const result = await PublicationService.getAll(pageParam)
+    const queryParams = {
+      page: pageParam,
+      status: filterStatus.value || null,
+      social_network: filterNetwork.value || null,
+    }
+
+    const result = await PublicationService.getAll(queryParams)
     publications.value = result.data
     lastPage.value = result.last_page
     totalItems.value = result.total
@@ -95,14 +103,6 @@ const deleteItem = async (id: number) => {
     }
   }
 }
-
-const filteredPublications = computed(() => {
-  return publications.value.filter(
-    (p) =>
-      p.title.toLowerCase().includes(search.value.toLowerCase()) ||
-      p.content.toLowerCase().includes(search.value.toLowerCase()),
-  )
-})
 </script>
 
 <template>
@@ -135,8 +135,29 @@ const filteredPublications = computed(() => {
             class="mb-4"
           ></v-text-field>
 
+          <v-row class="mb-4">
+            <v-col cols="12" md="3">
+              <v-select
+                v-model="filterStatus"
+                label="Status"
+                :items="['agendado', 'rascunho', 'cancelado']"
+                clearable
+                @update:model-value="() => fetchPublications(1)"
+              ></v-select>
+            </v-col>
+            <v-col cols="12" md="3">
+              <v-select
+                v-model="filterNetwork"
+                label="Rede Social"
+                :items="['facebook', 'tiktok', 'linkedin', 'outra']"
+                clearable
+                @update:model-value="() => fetchPublications(1)"
+              ></v-select>
+            </v-col>
+          </v-row>
+
           <v-data-table-server
-            :items="filteredPublications"
+            :items="publications"
             :headers="headers"
             :items-length="totalItems"
             v-model:page="page"

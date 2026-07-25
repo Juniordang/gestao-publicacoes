@@ -27,10 +27,17 @@ export interface SavePublicationDto {
   scheduled_at?: string | null
 }
 
+interface FetchParams {
+  page?: number
+  status?: string | null
+  social_network?: string | null
+  search?: string | null
+}
+
 export const PublicationService = {
-  async getAll(page: number = 1): Promise<PublicationDto> {
+  async getAll(params: FetchParams = {}): Promise<PublicationDto> {
     const response = await api.get('/publications', {
-      params: { page: page },
+      params,
     })
     return response.data
   },
