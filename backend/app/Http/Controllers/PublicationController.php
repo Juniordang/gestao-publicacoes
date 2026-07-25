@@ -17,6 +17,12 @@ class PublicationController extends Controller
     {
         $publications = Publication::with('user')
             ->where('user_id', $request->user()->id)
+            ->when($request->status, function ($query) use ($request) {
+                $query->where('status', $request->status);
+            })
+            ->when($request->social_network, function ($query) use ($request) {
+                $query->where('social_network', $request->social_network);
+            })
             ->latest()
             ->paginate($request->input('per_page', 10));
 
