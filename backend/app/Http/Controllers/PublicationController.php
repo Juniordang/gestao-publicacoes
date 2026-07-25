@@ -29,6 +29,12 @@ class PublicationController extends Controller
             ->when($request->social_network, function ($query) use ($request) {
                 $query->where('social_network', $request->social_network);
             })
+            ->when($request->start_date, function ($query) use ($request) {
+                $query->whereDate('created_at', '>=', $request->start_date);
+            })
+            ->when($request->end_date, function ($query) use ($request) {
+                $query->whereDate('created_at', '<=', $request->end_date);
+            })
             ->latest()
             ->paginate($request->input('per_page', 10));
 

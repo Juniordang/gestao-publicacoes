@@ -32,6 +32,8 @@ interface FetchParams {
   status?: string | null
   social_network?: string | null
   search?: string | null
+  start_date?: string | null
+  end_date?: string | null
 }
 
 export const PublicationService = {

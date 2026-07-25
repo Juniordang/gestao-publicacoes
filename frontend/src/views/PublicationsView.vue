@@ -22,6 +22,8 @@ const filterNetwork = ref('')
 const totalItems = ref(0)
 const lastPage = ref(1)
 const itemsPerPage = ref(10)
+const startDate = ref('')
+const endDate = ref('')
 
 const dialogVisible = ref(false)
 const editingItem = ref<Publication | null>(null)
@@ -62,7 +64,11 @@ const fetchPublications = async (pageParam = page.value) => {
       search: search.value || null,
       status: filterStatus.value || null,
       social_network: filterNetwork.value || null,
+      start_date: startDate.value || null,
+      end_date: endDate.value || null,
     }
+
+    console.log('dados: ', queryParams)
 
     const result = await PublicationService.getAll(queryParams)
     publications.value = result.data
@@ -157,6 +163,29 @@ const deleteItem = async (id: number) => {
                 clearable
                 @update:model-value="() => fetchPublications(1)"
               ></v-select>
+            </v-col>
+            <v-col cols="12" md="3">
+              <v-text-field
+                v-model="startDate"
+                label="Data Inicial"
+                type="date"
+                variant="outlined"
+                density="compact"
+                clearable
+                @update:model-value="() => fetchPublications(1)"
+              ></v-text-field>
+            </v-col>
+
+            <v-col cols="12" md="3">
+              <v-text-field
+                v-model="endDate"
+                label="Data Final"
+                type="date"
+                variant="outlined"
+                density="compact"
+                clearable
+                @update:model-value="() => fetchPublications(1)"
+              ></v-text-field>
             </v-col>
           </v-row>
 
