@@ -17,6 +17,12 @@ class PublicationController extends Controller
     {
         $publications = Publication::with('user')
             ->where('user_id', $request->user()->id)
+            ->when($request->search, function ($query) use ($request) {
+                $query->where(function ($q) use ($request) {
+                    $q->where('title', 'like', "%{$request->search}%")
+                        ->orWhere('content', 'like', "%{$request->search}%");
+                });
+            })
             ->when($request->status, function ($query) use ($request) {
                 $query->where('status', $request->status);
             })

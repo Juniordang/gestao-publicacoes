@@ -59,6 +59,7 @@ const fetchPublications = async (pageParam = page.value) => {
   try {
     const queryParams = {
       page: pageParam,
+      search: search.value || null,
       status: filterStatus.value || null,
       social_network: filterNetwork.value || null,
     }
@@ -133,6 +134,8 @@ const deleteItem = async (id: number) => {
             prepend-inner-icon="mdi-magnify"
             variant="outlined"
             density="compact"
+            clearable
+            @update:model-value="() => fetchPublications(1)"
             class="mb-4"
           ></v-text-field>
 
