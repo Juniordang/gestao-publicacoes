@@ -10,6 +10,7 @@ import {
   getStatusColor,
 } from '@/utils/formatters'
 import { AuthService } from '@/services/auth'
+import { NETWORK_OPTIONS, STATUS_OPTIONS } from '@/constants/publications'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -140,7 +141,7 @@ const deleteItem = async (id: number) => {
               <v-select
                 v-model="filterStatus"
                 label="Status"
-                :items="['agendado', 'rascunho', 'cancelado']"
+                :items="STATUS_OPTIONS"
                 clearable
                 @update:model-value="() => fetchPublications(1)"
               ></v-select>
@@ -149,7 +150,7 @@ const deleteItem = async (id: number) => {
               <v-select
                 v-model="filterNetwork"
                 label="Rede Social"
-                :items="['facebook', 'tiktok', 'linkedin', 'outra']"
+                :items="NETWORK_OPTIONS"
                 clearable
                 @update:model-value="() => fetchPublications(1)"
               ></v-select>

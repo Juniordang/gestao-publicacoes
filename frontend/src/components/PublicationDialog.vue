@@ -1,25 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { PublicationService, type Publication } from '@/services/publications'
+import { NETWORK_OPTIONS, STATUS_OPTIONS } from '@/constants/publications'
 
 const props = defineProps<{
   modelValue: boolean
   editingItem: Publication | null
 }>()
-
-const statusItems = [
-  { title: 'Rascunho', value: 'draft' },
-  { title: 'Agendado', value: 'scheduled' },
-  { title: 'Cancelado', value: 'canceled' },
-  { title: 'Publicado', value: 'published' },
-]
-
-const network = [
-  { title: 'TikTok', value: 'tiktok' },
-  { title: 'Instagram', value: 'instagram' },
-  { title: 'Facebook', value: 'facebook' },
-  { title: 'Linkedin', value: 'linkedin' },
-]
 
 const emit = defineEmits(['update:modelValue', 'saved'])
 
@@ -77,13 +64,13 @@ const save = async () => {
         <v-textarea v-model="form.content" label="Conteúdo" variant="outlined"></v-textarea>
         <v-select
           v-model="form.status"
-          :items="statusItems"
+          :items="STATUS_OPTIONS"
           label="Status"
           variant="outlined"
         ></v-select>
         <v-select
           v-model="form.social_network"
-          :items="network"
+          :items="NETWORK_OPTIONS"
           label="Rede Social"
           variant="outlined"
         ></v-select>
