@@ -23,8 +23,8 @@ class StorePublicationRequest extends FormRequest
             'content' => 'nullable|string',
             'social_network' => 'required|string|in:instagram,facebook,linkedin,tiktok,other',
             'status' => 'nullable|string|in:draft,scheduled,published,canceled',
-            'scheduled_at' => 'nullable|date',
-            'published_at' => 'nullable|date',
+            'scheduled_at' => 'required_if:status,scheduled|nullable|date|after:now',
+            'published_at' => 'required_if:status,published|nullable|date',
         ];
     }
 }
