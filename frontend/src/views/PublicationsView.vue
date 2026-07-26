@@ -91,7 +91,9 @@ onMounted(fetchPublications)
 
 const handleLogout = async () => {
   try {
-    await AuthService.logout()
+    const token = localStorage.getItem('token')
+
+    await AuthService.logout(token)
   } catch (error) {
     console.error('Erro ao deslogar do servidor:', error)
   } finally {

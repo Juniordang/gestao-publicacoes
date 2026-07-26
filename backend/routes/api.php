@@ -14,4 +14,5 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('publications', PublicationController::class);
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/logout', [AuthController::class, 'logout']);
 });
