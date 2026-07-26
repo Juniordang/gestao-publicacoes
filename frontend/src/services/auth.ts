@@ -28,3 +28,8 @@ export const AuthService = {
     )
   },
 }
+
+export const sendForgotPassword = async (email: string) => {
+  const response = await api.post('/forgot-password', { email })
+  return response.data
+}

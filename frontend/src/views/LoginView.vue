@@ -92,6 +92,18 @@ const handleLogin = async () => {
                 class="mb-2"
               ></v-text-field>
 
+              <div class="d-flex justify-end mb-2">
+                <v-btn
+                  variant="text"
+                  size="small"
+                  color="primary"
+                  to="/forgot-password"
+                  class="text-caption text-none pa-0"
+                >
+                  Esqueceu sua senha?
+                </v-btn>
+              </div>
+
               <v-btn
                 type="submit"
                 color="primary"
