@@ -1,3 +1,31 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { sendForgotPassword } from '@/services/auth'
+
+const email = ref('')
+const loading = ref(false)
+const message = ref('')
+const errorMessage = ref('')
+
+const handleSubmit = async () => {
+  if (!email.value) return
+
+  loading.value = true
+  message.value = ''
+  errorMessage.value = ''
+
+  try {
+    const res = await sendForgotPassword(email.value)
+    message.value = res.message || 'Link de recuperação enviado com sucesso!'
+    email.value = ''
+  } catch (err: any) {
+    errorMessage.value = err.response?.data?.message || 'Erro ao enviar o e-mail de recuperação.'
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
 <template>
   <v-container class="fill-height" fluid>
     <v-row align="center" justify="center">
@@ -46,31 +74,3 @@
     </v-row>
   </v-container>
 </template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-import { sendForgotPassword } from '@/services/auth'
-
-const email = ref('')
-const loading = ref(false)
-const message = ref('')
-const errorMessage = ref('')
-
-const handleSubmit = async () => {
-  if (!email.value) return
-
-  loading.value = true
-  message.value = ''
-  errorMessage.value = ''
-
-  try {
-    const res = await sendForgotPassword(email.value)
-    message.value = res.message || 'Link de recuperação enviado com sucesso!'
-    email.value = ''
-  } catch (err: any) {
-    errorMessage.value = err.response?.data?.message || 'Erro ao enviar o e-mail de recuperação.'
-  } finally {
-    loading.value = false
-  }
-}
-</script>
