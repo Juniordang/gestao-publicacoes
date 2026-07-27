@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { resetPassword } from '@/services/auth'
+import type { ApiError } from '@/services/api'
 
 const route = useRoute()
 // const router = useRouter()
@@ -11,6 +12,7 @@ const passwordConfirmation = ref('')
 const loading = ref(false)
 const message = ref('')
 const errorMessage = ref('')
+const fieldErrors = ref<Record<string, string[]>>({})
 const success = ref(false)
 
 const email = ref('')
@@ -45,9 +47,17 @@ const handleSubmit = async () => {
 
     success.value = true
     message.value = res.message || 'Senha redefinida com sucesso!'
-  } catch (err: any) {
+  } catch (e) {
+    const error = e as ApiError
+
     errorMessage.value =
-      err.response?.data?.message || 'Erro ao redefinir a senha. Tente solicitar um novo link.'
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Ocorreu um erro ao redefinir a senha.'
+
+    if (error.isValidationError) {
+      fieldErrors.value = error.errors
+    }
   } finally {
     loading.value = false
   }

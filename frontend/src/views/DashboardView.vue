@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { PublicationService, type Publication } from '@/services/publications'
 import { getDynamicDate, translateStatus, getStatusColor } from '@/utils/formatters'
 import { AuthService } from '@/services/auth'
+import type { ApiError } from '@/services/api'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -11,9 +12,16 @@ const loading = ref(true)
 
 onMounted(async () => {
   try {
-    publications.value = await PublicationService.getAll()
-  } catch (error) {
-    console.error('Erro ao carregar dados do dashboard:', error)
+    publications.value = (await PublicationService.getAll()).data
+  } catch (e) {
+    const error = e as ApiError
+
+    const consoleErrorMessage =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Erro inesperado ao carregar dados do dashboard.'
+
+    console.error('Erro ao carregar dados do dashboard:', consoleErrorMessage)
   } finally {
     loading.value = false
   }
@@ -37,9 +45,18 @@ const upcomingScheduled = computed(() => {
 
 const handleLogout = async () => {
   try {
-    await AuthService.logout()
-  } catch (error) {
-    console.error('Erro ao deslogar do servidor:', error)
+    const token = localStorage.getItem('token')
+
+    await AuthService.logout(token)
+  } catch (e) {
+    const error = e as ApiError
+
+    const consoleErrorMessage =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Ocorreu um erro ao deslogar do servidor.'
+
+    console.error('Erro ao deslogar do servidor:', consoleErrorMessage)
   } finally {
     localStorage.removeItem('token')
     router.push('/login')

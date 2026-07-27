@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { sendForgotPassword } from '@/services/auth'
+import type { ApiError } from '@/services/api'
 
 const email = ref('')
 const loading = ref(false)
@@ -18,8 +19,13 @@ const handleSubmit = async () => {
     const res = await sendForgotPassword(email.value)
     message.value = res.message || 'Link de recuperação enviado com sucesso!'
     email.value = ''
-  } catch (err: any) {
-    errorMessage.value = err.response?.data?.message || 'Erro ao enviar o e-mail de recuperação.'
+  } catch (e) {
+    const error = e as ApiError
+
+    errorMessage.value =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Ocorreu um erro ao enviar o link de recuperação.'
   } finally {
     loading.value = false
   }

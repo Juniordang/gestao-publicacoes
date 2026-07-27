@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { AuthService } from '@/services/auth'
+import type { ApiError } from '@/services/api'
 
 const router = useRouter()
 
@@ -32,13 +33,15 @@ const handleLogin = async () => {
     })
 
     localStorage.setItem('token', data.access_token)
-
     router.push('/publications')
-  } catch (error: any) {
-    if (error.response && error.response.data && error.response.data.message) {
-      errorMessage.value = error.response.data.message
+  } catch (e) {
+    const error = e as ApiError
+
+    if (error.isValidationError && Object.keys(error.errors).length > 0) {
+      errorMessage.value =
+        Object.values(error.errors)?.[0]?.[0] || error.message || 'Ocorreu um erro inesperado.'
     } else {
-      errorMessage.value = 'Ocorreu um erro ao tentar fazer login. Verifique suas credenciais.'
+      errorMessage.value = error.message || 'Ocorreu um erro inesperado.'
     }
   } finally {
     loading.value = false

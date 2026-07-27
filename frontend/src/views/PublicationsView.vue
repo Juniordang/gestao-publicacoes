@@ -11,6 +11,7 @@ import {
 } from '@/utils/formatters'
 import { AuthService } from '@/services/auth'
 import { NETWORK_OPTIONS, STATUS_OPTIONS } from '@/constants/publications'
+import type { ApiError } from '@/services/api'
 
 const router = useRouter()
 const publications = ref<Publication[]>([])
@@ -24,6 +25,9 @@ const lastPage = ref(1)
 const itemsPerPage = ref(10)
 const startDate = ref('')
 const endDate = ref('')
+
+const errorMessage = ref('')
+const fieldErrors = ref<Record<string, string[]>>({})
 
 const dialogVisible = ref(false)
 const editingItem = ref<Publication | null>(null)
@@ -42,8 +46,15 @@ const openEdit = (item: Publication) => {
 const refreshData = async () => {
   try {
     publications.value = (await PublicationService.getAll()).data
-  } catch (error) {
-    console.error('Erro ao atualizar lista:', error)
+  } catch (e) {
+    const error = e as ApiError
+
+    const consoleErrorMessage =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Erro inesperado ao atualizar a lista.'
+
+    console.error('Erro ao atualizar lista:', consoleErrorMessage)
   }
 }
 
@@ -58,6 +69,8 @@ const headers = [
 
 const fetchPublications = async (pageParam = page.value) => {
   loading.value = true
+  errorMessage.value = ''
+
   try {
     const queryParams = {
       page: pageParam,
@@ -76,8 +89,17 @@ const fetchPublications = async (pageParam = page.value) => {
     totalItems.value = result.total
 
     console.log(totalItems.value)
-  } catch (error) {
-    console.error('Erro ao buscar publicações:', error)
+  } catch (e) {
+    const error = e as ApiError
+
+    errorMessage.value =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Ocorreu um erro ao carregar as publicações.'
+
+    if (error.isValidationError) {
+      fieldErrors.value = error.errors
+    }
   } finally {
     loading.value = false
   }
@@ -92,10 +114,16 @@ onMounted(fetchPublications)
 const handleLogout = async () => {
   try {
     const token = localStorage.getItem('token')
-
     await AuthService.logout(token)
-  } catch (error) {
-    console.error('Erro ao deslogar do servidor:', error)
+  } catch (e) {
+    const error = e as ApiError
+
+    const consoleErrorMessage =
+      Object.values(error.errors || {})?.[0]?.[0] ||
+      error.message ||
+      'Erro inesperado ao deslogar do servidor.'
+
+    console.error('Falha na API durante o logout:', consoleErrorMessage)
   } finally {
     localStorage.removeItem('token')
     router.push('/login')
@@ -107,9 +135,17 @@ const deleteItem = async (id: number) => {
     try {
       await PublicationService.delete(id)
       await refreshData()
-    } catch (error) {
-      console.error('Erro ao excluir:', error)
-      alert('Erro ao excluir a publicação.')
+    } catch (e) {
+      const error = e as ApiError
+
+      const alertMessage =
+        Object.values(error.errors || {})?.[0]?.[0] ||
+        error.message ||
+        'Erro inesperado ao excluir a publicação.'
+
+      console.error('Erro ao excluir:', alertMessage)
+
+      alert(alertMessage)
     }
   }
 }
