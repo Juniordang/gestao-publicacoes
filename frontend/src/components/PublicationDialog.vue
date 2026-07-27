@@ -24,20 +24,25 @@ const form = ref({
 
 const loading = ref(false)
 
-watch(
-  () => props.editingItem,
-  (val) => {
+watch([() => props.modelValue, () => props.editingItem], ([isOpen, item]) => {
+  if (isOpen) {
     errorMessage.value = ''
     successMessage.value = ''
 
-    if (val) {
-      const formattedDate = val.scheduled_at ? val.scheduled_at.slice(0, 16) : ''
-      form.value = { ...val, scheduled_at: formattedDate }
+    if (item) {
+      const formattedDate = item.scheduled_at ? item.scheduled_at.slice(0, 16) : ''
+      form.value = { ...item, scheduled_at: formattedDate }
     } else {
-      form.value = { title: '', content: '', status: 'draft', social_network: '', scheduled_at: '' }
+      form.value = {
+        title: '',
+        content: '',
+        status: 'draft',
+        social_network: '',
+        scheduled_at: '',
+      }
     }
-  },
-)
+  }
+})
 
 const close = () => {
   errorMessage.value = ''
