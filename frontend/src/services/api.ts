@@ -1,7 +1,9 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 
+const API_URL = import.meta.env.VITE_API_BASE_URL
+
 const api: AxiosInstance = axios.create({
-  baseURL: 'http://127.0.0.1:8001/api',
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
