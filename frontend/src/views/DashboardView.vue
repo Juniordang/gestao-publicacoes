@@ -1,61 +1,50 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { PublicationService, type Publication } from '@/services/publications'
+import { DashboardService, type Publication } from '@/services/publications'
 import { getDynamicDate, translateStatus, getStatusColor } from '@/utils/formatters'
 import { AuthService } from '@/services/auth'
 import type { ApiError } from '@/services/api'
 
 const router = useRouter()
-const publications = ref<Publication[]>([])
+
+const statistics = ref({
+  total: 0,
+  published: 0,
+  scheduled: 0,
+  drafts: 0,
+})
+const upcomingScheduled = ref<Publication[]>([])
 const loading = ref(true)
 
 onMounted(async () => {
   try {
-    publications.value = (await PublicationService.getAll()).data
+    const response = await DashboardService.getDashboardData()
+
+    statistics.value = response.data.statistics
+    upcomingScheduled.value = response.data.upcoming_scheduled
   } catch (e) {
     const error = e as ApiError
-
     const consoleErrorMessage =
       Object.values(error.errors || {})?.[0]?.[0] ||
       error.message ||
       'Erro inesperado ao carregar dados do dashboard.'
-
     console.error('Erro ao carregar dados do dashboard:', consoleErrorMessage)
   } finally {
     loading.value = false
   }
 })
 
-const totalPublications = computed(() => publications.value.length)
-const totalDrafts = computed(() => publications.value.filter((p) => p.status === 'draft').length)
-const totalScheduled = computed(
-  () => publications.value.filter((p) => p.status === 'scheduled').length,
-)
-const totalPublished = computed(
-  () => publications.value.filter((p) => p.status === 'published').length,
-)
-
-const upcomingScheduled = computed(() => {
-  return publications.value
-    .filter((p) => p.status === 'scheduled' && p.scheduled_at)
-    .sort((a, b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())
-    .slice(0, 5)
-})
-
 const handleLogout = async () => {
   try {
     const token = localStorage.getItem('token')
-
     await AuthService.logout(token)
   } catch (e) {
     const error = e as ApiError
-
     const consoleErrorMessage =
       Object.values(error.errors || {})?.[0]?.[0] ||
       error.message ||
       'Ocorreu um erro ao deslogar do servidor.'
-
     console.error('Erro ao deslogar do servidor:', consoleErrorMessage)
   } finally {
     localStorage.removeItem('token')
@@ -82,25 +71,25 @@ const handleLogout = async () => {
           <v-row>
             <v-col cols="12" sm="6" md="3">
               <v-card elevation="2" class="pa-4 text-center">
-                <div class="text-h4 font-weight-bold">{{ totalPublications }}</div>
+                <div class="text-h4 font-weight-bold">{{ statistics.total }}</div>
                 <div class="text-subtitle-1 text-grey-darken-1">Total</div>
               </v-card>
             </v-col>
             <v-col cols="12" sm="6" md="3">
               <v-card elevation="2" class="pa-4 text-center">
-                <div class="text-h4 font-weight-bold text-green">{{ totalPublished }}</div>
+                <div class="text-h4 font-weight-bold text-green">{{ statistics.published }}</div>
                 <div class="text-subtitle-1 text-grey-darken-1">Publicadas</div>
               </v-card>
             </v-col>
             <v-col cols="12" sm="6" md="3">
               <v-card elevation="2" class="pa-4 text-center">
-                <div class="text-h4 font-weight-bold text-blue">{{ totalScheduled }}</div>
+                <div class="text-h4 font-weight-bold text-blue">{{ statistics.scheduled }}</div>
                 <div class="text-subtitle-1 text-grey-darken-1">Agendadas</div>
               </v-card>
             </v-col>
             <v-col cols="12" sm="6" md="3">
               <v-card elevation="2" class="pa-4 text-center">
-                <div class="text-h4 font-weight-bold text-grey">{{ totalDrafts }}</div>
+                <div class="text-h4 font-weight-bold text-grey">{{ statistics.drafts }}</div>
                 <div class="text-subtitle-1 text-grey-darken-1">Rascunhos</div>
               </v-card>
             </v-col>

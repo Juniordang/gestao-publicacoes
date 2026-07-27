@@ -58,3 +58,9 @@ export const PublicationService = {
     await api.delete(`/publications/${id}`)
   },
 }
+
+export const DashboardService = {
+  getDashboardData() {
+    return api.get('/dashboard')
+  },
+}
