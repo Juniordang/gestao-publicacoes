@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 
 class PublicationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request)
     {
         $publications = Publication::with('user')
@@ -41,17 +39,7 @@ class PublicationController extends Controller
         return response()->json($publications);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StorePublicationRequest $request)
     {
         $validatedData = $request->validated();
@@ -65,9 +53,7 @@ class PublicationController extends Controller
         return response()->json($publication, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Publication $publication)
     {
         $publication->load('user');
@@ -75,19 +61,18 @@ class PublicationController extends Controller
         return response()->json($publication);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Publication $publication)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdatePublicationRequest $request, Publication $publication)
     {
+
+        if ($publication->status === 'canceled') {
+            return response()->json([
+                'message' => 'Não foi possível realizar esta ação.',
+                'errors' => [
+                    'status' => ['Esta publicação já foi cancelada e não pode ser editada.']
+                ]
+            ], 422);
+        }
+
         $validatedData = $request->validated();
 
         $publication->update($validatedData);
@@ -95,9 +80,6 @@ class PublicationController extends Controller
         return response()->json($publication, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Publication $publication)
     {
         $publication->delete();

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\ValidationException;
 
 class PasswordResetController extends Controller
 {
@@ -18,7 +17,12 @@ class PasswordResetController extends Controller
             return response()->json(['message' => 'Link de recuperação enviado']);
         }
 
-        throw ValidationException::withMessages(['email' => [trans($status)]]);
+        return response()->json([
+            'message' => 'Não foi possível enviar o link.',
+            'errors' => [
+                'email' => ['Não encontramos nenhum usuário com esse e-mail.']
+            ]
+        ], 422);
     }
     public function reset(Request $request)
     {
@@ -41,6 +45,12 @@ class PasswordResetController extends Controller
             return response()->json(['message' => 'Senha redefinida com sucesso.']);
         }
 
-        throw ValidationException::withMessages(['email' => [trans($status)]]);
+
+        return response()->json([
+            'message' => 'Não foi possível redefinir a senha.',
+            'errors' => [
+                'token' => ['O link de recuperação é inválido ou já expirou.']
+            ]
+        ], 422);
     }
 }
