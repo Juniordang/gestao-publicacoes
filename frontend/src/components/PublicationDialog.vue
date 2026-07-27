@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { PublicationService, type Publication } from '@/services/publications'
 import { NETWORK_OPTIONS, STATUS_OPTIONS } from '@/constants/publications'
+import type { ApiError } from '@/services/api'
 
 const props = defineProps<{
   modelValue: boolean
@@ -9,6 +10,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['update:modelValue', 'saved'])
+
+const errorMessage = ref('')
+const successMessage = ref('')
 
 const form = ref({
   title: '',
@@ -23,13 +27,11 @@ const loading = ref(false)
 watch(
   () => props.editingItem,
   (val) => {
+    errorMessage.value = ''
+    successMessage.value = ''
+
     if (val) {
-      let formattedDate = ''
-
-      if (val.scheduled_at) {
-        formattedDate = val.scheduled_at.slice(0, 16)
-      }
-
+      const formattedDate = val.scheduled_at ? val.scheduled_at.slice(0, 16) : ''
       form.value = { ...val, scheduled_at: formattedDate }
     } else {
       form.value = { title: '', content: '', status: 'draft', social_network: '', scheduled_at: '' }
@@ -37,19 +39,41 @@ watch(
   },
 )
 
-const close = () => emit('update:modelValue', false)
+const close = () => {
+  errorMessage.value = ''
+  successMessage.value = ''
+  emit('update:modelValue', false)
+}
 
 const save = async () => {
   loading.value = true
+  errorMessage.value = ''
+  successMessage.value = ''
+
   try {
-    if (props.editingItem) {
-      await PublicationService.update(props.editingItem.id, form.value)
-    } else {
-      await PublicationService.create(form.value)
+    const payload = { ...form.value }
+
+    if (payload.status !== 'scheduled') {
+      payload.scheduled_at = ''
     }
+
+    if (props.editingItem) {
+      await PublicationService.update(props.editingItem.id, payload)
+    } else {
+      await PublicationService.create(payload)
+    }
+
+    successMessage.value = 'Salvo com sucesso!'
+
     emit('saved')
-    close()
+
+    setTimeout(() => {
+      close()
+    }, 1500)
   } catch (e) {
+    const error = e as ApiError
+    errorMessage.value =
+      Object.values(error.errors || {})?.[0]?.[0] || error.message || 'Ocorreu um erro ao salvar.'
     console.error('Erro ao salvar:', e)
   } finally {
     loading.value = false
@@ -62,10 +86,27 @@ const save = async () => {
     :model-value="modelValue"
     @update:model-value="emit('update:modelValue', $event)"
     max-width="500"
+    persistent
   >
     <v-card>
       <v-card-title>{{ editingItem ? 'Editar Publicação' : 'Nova Publicação' }}</v-card-title>
+
       <v-card-text>
+        <v-alert v-if="successMessage" type="success" variant="tonal" class="mb-4">
+          {{ successMessage }}
+        </v-alert>
+
+        <v-alert
+          v-if="errorMessage"
+          type="error"
+          variant="tonal"
+          class="mb-4"
+          closable
+          @click:close="errorMessage = ''"
+        >
+          {{ errorMessage }}
+        </v-alert>
+
         <v-text-field v-model="form.title" label="Título" variant="outlined"></v-text-field>
         <v-textarea v-model="form.content" label="Conteúdo" variant="outlined"></v-textarea>
         <v-select
@@ -90,10 +131,15 @@ const save = async () => {
           class="mt-2"
         ></v-text-field>
       </v-card-text>
+
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn variant="text" @click="close">Cancelar</v-btn>
-        <v-btn color="primary" :loading="loading" @click="save">Salvar</v-btn>
+        <v-btn variant="text" @click="close" :disabled="loading || !!successMessage"
+          >Cancelar</v-btn
+        >
+        <v-btn color="primary" :loading="loading" :disabled="!!successMessage" @click="save"
+          >Salvar</v-btn
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
