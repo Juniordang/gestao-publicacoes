@@ -32,7 +32,7 @@ class PublicationFactory extends Factory
             'user_id' => 1,
             'title' => fake()->sentence(4),
             'content' => fake()->paragraph(),
-            'social_network' => fake()->randomElement(['instagram', 'facebook', 'linkedin', 'tiktok']),
+            'social_network' => fake()->randomElement(['instagram', 'facebook', 'linkedin', 'tiktok', 'other']),
             'status' => $status,
 
 

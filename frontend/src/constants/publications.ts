@@ -15,4 +15,5 @@ export const NETWORK_OPTIONS: SelectOption[] = [
   { title: 'Instagram', value: 'instagram' },
   { title: 'Facebook', value: 'facebook' },
   { title: 'LinkedIn', value: 'linkedin' },
+  { title: 'Outra', value: 'other' },
 ]
