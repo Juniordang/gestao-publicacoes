@@ -17,17 +17,20 @@ export const formatSocialNetwork = (network: string) => {
 export const formatDate = (dateString: string) => {
   if (!dateString) return '-'
 
-  return new Date(dateString).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  const cleaned = dateString.replace(' ', 'T')
+  const [datePart, timePart] = cleaned.split('T')
+
+  if (!datePart || !timePart) return dateString
+
+  const [year, month, day] = datePart.split('-')
+  const [hour, minute] = timePart.split(':')
+
+  return `${day}/${month}/${year}, ${hour}:${minute}`
 }
 
 export const getDynamicDate = (item: Publication) => {
   if (item.status === 'scheduled' && item.scheduled_at) {
+    console.log(item)
     return formatDate(item.scheduled_at)
   }
   if (item.status === 'published' && item.published_at) {

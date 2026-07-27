@@ -24,7 +24,13 @@ watch(
   () => props.editingItem,
   (val) => {
     if (val) {
-      form.value = { ...val, scheduled_at: val.scheduled_at || '' }
+      let formattedDate = ''
+
+      if (val.scheduled_at) {
+        formattedDate = val.scheduled_at.slice(0, 16)
+      }
+
+      form.value = { ...val, scheduled_at: formattedDate }
     } else {
       form.value = { title: '', content: '', status: 'draft', social_network: '', scheduled_at: '' }
     }

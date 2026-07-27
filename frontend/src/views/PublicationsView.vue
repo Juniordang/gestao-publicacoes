@@ -81,14 +81,10 @@ const fetchPublications = async (pageParam = page.value) => {
       end_date: endDate.value || null,
     }
 
-    console.log('dados: ', queryParams)
-
     const result = await PublicationService.getAll(queryParams)
     publications.value = result.data
     lastPage.value = result.last_page
     totalItems.value = result.total
-
-    console.log(totalItems.value)
   } catch (e) {
     const error = e as ApiError
 
