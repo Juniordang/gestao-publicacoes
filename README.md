@@ -28,6 +28,8 @@ Antes de iniciar, certifique-se de ter as seguintes ferramentas instaladas em su
 Abra o terminal na pasta raiz do backend e execute os seguintes comandos:
 
 ```bash
+# Entre na pasta do backend
+cd backend
 # Instale as dependências do PHP
 composer install
 
@@ -69,7 +71,7 @@ Em um novo terminal, navegue até a pasta do frontend e execute:
 
 ```bash
 # Instale as dependências do Node
-npm install
+npm install --legacy-peer-deps
 
 # Copie o arquivo de ambiente
 cp .env.example .env
