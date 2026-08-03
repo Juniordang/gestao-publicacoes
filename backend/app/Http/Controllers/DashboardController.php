@@ -14,7 +14,7 @@ class DashboardController extends Controller
         $userId = $request->user()->id;
 
 
-        $stats = Publication::where('user_id', $userId)
+        $stats = Publication::query()->where('user_id', $userId)
             ->selectRaw('count(*) as total')
             ->selectRaw("count(case when status = 'draft' then 1 end) as drafts")
             ->selectRaw("count(case when status = 'scheduled' then 1 end) as scheduled")
@@ -22,7 +22,7 @@ class DashboardController extends Controller
             ->first();
 
 
-        $upcoming = Publication::where('user_id', $userId)
+        $upcoming = Publication::query()->where('user_id', $userId)
             ->where('status', 'scheduled')
             ->where('scheduled_at', '>', now())
             ->orderBy('scheduled_at', 'asc')
