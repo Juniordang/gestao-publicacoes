@@ -6,7 +6,7 @@ use App\Http\Requests\StorePublicationRequest;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Models\Publication;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Cache;
 
 class PublicationController extends Controller
 {
@@ -48,6 +48,7 @@ class PublicationController extends Controller
 
         $publication = Publication::create($validatedData);
 
+        Cache::forget("dashboard_stats_{$request->user()->id}");
         // dd($publication);
 
         return response()->json($publication, 201);
@@ -77,12 +78,17 @@ class PublicationController extends Controller
 
         $publication->update($validatedData);
 
+        Cache::forget("dashboard_stats_{$publication->user_id}");
+
+
         return response()->json($publication, 200);
     }
 
     public function destroy(Publication $publication)
     {
         $publication->delete();
+
+        Cache::forget("dashboard_stats_{$publication->user_id}");
 
         return response()->noContent();
     }
